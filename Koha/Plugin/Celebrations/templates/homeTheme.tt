@@ -1,6 +1,6 @@
 [% INCLUDE 'doc-head-open.inc' %]
 <meta charset="utf-8">
-<title>Koha: Theme Plugin</title>
+<title>Koha: Celebrations Plugin</title>
 <link rel="stylesheet" type="text/css" href="/api/v1/contrib/[% api_namespace | uri %]/static/css/template/homeTheme.css">
 [% INCLUDE 'doc-head-close.inc' %]
 [% INCLUDE 'header.inc' %]

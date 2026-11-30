@@ -37,7 +37,7 @@ Métadonnées officielles du plugin Koha (nécessaires pour l'administration Koh
 
 our $metadata = {
     name            => 'Celebrations',
-    author          => 'Ludovic Julien',
+    author          => 'Ludovic Julien, Bastien Chauvet',
     description     => 'Un OPAC pour chaque saison.',
     date_authored   => '2025-09-09',
     date_updated    => '2025-12-19',
@@ -146,7 +146,7 @@ Affiche l'interface Intranet du plugin.
 
 =cut
 
-sub configure {
+sub tool {
     my ($self, $args) = @_;
 
     unless ($self->{restart_done}) {
