@@ -58,6 +58,16 @@ function createIframe() {
   return iframe;
 }
 /**
+ * 
+ * Récupère le nonce déjà présent dans les scripts natifs
+ * @param {HTMLDocument} doc - Document de l'iframe
+ * @returns 
+ */
+function getCspNonce(doc) {
+  const scriptWithNonce = doc.querySelector('script[nonce]');
+  return scriptWithNonce ? scriptWithNonce.nonce : '';
+}
+/**
  *
  * Injecte un script dans l'iframe pour désactiver les interactions (clics, soumissions de formulaire)
  * @returns {void}
@@ -66,7 +76,9 @@ function injectDisableInteractions() {
   try {
     const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
     if (iframeDoc) {
+      const nonce = getCspNonce(iframeDoc);
       const script = iframeDoc.createElement('script');
+      if (nonce) script.nonce = nonce;
       script.textContent = `
         document.addEventListener('click', (e) => {
           e.preventDefault();
@@ -395,21 +407,24 @@ export async function updatePreview(rawThemes, themeName) {
  */
 async function injectJSFilesAsync(doc, jsFiles, selectedTheme, jsOptions) {
   const body = doc.body;
+  const nonce = getCspNonce(doc);
   const optionsScript = generateOptionsScript(selectedTheme, jsOptions);
   if (optionsScript) {
     const optScript = doc.createElement('script');
     optScript.type = 'text/javascript';
+    if (nonce) optScript.nonce = nonce;
     optScript.textContent = optionsScript;
     optScript.dataset.theme = selectedTheme;
     body.appendChild(optScript);
   }
   const uniqueJsFiles = [...new Set(jsFiles)];
   const loadPromises = uniqueJsFiles.map(src => {
-    return fetch(src)
+    return fetch(src, { cache: 'no-store' })
       .then(res => res.text())
       .then(code => {
         const inlineScript = doc.createElement('script');
         inlineScript.type = 'text/javascript';
+        if (nonce) inlineScript.nonce = nonce;
         inlineScript.textContent = code;
         inlineScript.dataset.theme = selectedTheme;
         body.appendChild(inlineScript);
