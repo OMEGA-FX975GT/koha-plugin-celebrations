@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', function() {
             </div>
         </div>
         <svg xmlns="http://www.w3.org/2000/svg" version="1.1" id="ghost-filter"
-            style="position: absolute; width: 0; height: 0; overflow: hidden; z-index: -1; pointer-events: none;">
+            style="position: fixed; width: 0; height: 0; overflow: hidden; z-index: -1; pointer-events: none;">
             <defs>
                 <filter id="goo">
                     <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="ghost-blur" />
@@ -39,11 +39,11 @@ document.addEventListener('DOMContentLoaded', function() {
         let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2, dir: '' };
         let clicked = false;
           const getMouse = (e) => {
-            const clientX = e.clientX || e.pageX || e.touches?.[0]?.pageX || window.innerWidth / 2;
-            const clientY = e.clientY || e.pageY || e.touches?.[0]?.pageY || window.innerHeight / 2;
+            const clientX = e.clientX ?? e.touches?.[0]?.clientX ?? window.innerWidth / 2;
+            const clientY = e.clientY ?? e.touches?.[0]?.clientY ?? window.innerHeight / 2;
             mouse = {
                 x: clientX,
-                y: clientY + window.scrollY,
+                y: clientY,
                 dir: (getMouse.x > clientX) ? 'left' : 'right'
             };
         };
