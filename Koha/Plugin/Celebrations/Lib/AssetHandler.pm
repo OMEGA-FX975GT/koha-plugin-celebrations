@@ -106,9 +106,16 @@ sub get_opac_head {
     my $conf = $self->{plugin}->{config}->get_theme_config($active_theme);
     my $extra_css = $self->collect_theme_css($active_theme, $conf, $theme_conf);
     my $font_link = $conf->{font_url} // '';
+    
+    my $nonce = eval {
+        require Koha::Template::Plugin::Koha;
+        Koha::Template::Plugin::Koha->CSPNonce;
+    } || '';
+    my $nonce_attr = $nonce ? qq{ nonce="$nonce"} : '';
+
+    my $font_tag = $font_link ? qq{<link$nonce_attr href="$font_link" rel="stylesheet">\n        } : '';
     return qq{
-        <link href="$font_link" rel="stylesheet">
-        <style id="theme-inline-css">
+        ${font_tag}<style$nonce_attr id="theme-inline-css">
         $extra_css
         </style>
     };
@@ -129,8 +136,13 @@ sub get_opac_js {
     my $theme_conf = $theme_manager->get_theme_data($active_theme);
     return '' unless $theme_conf && $theme_conf->{elements};
     my $conf = $self->{plugin}->{config}->get_theme_config($active_theme);
-    my ($js_tags_ref, $js_options_ref) = $self->collect_theme_js($active_theme, $conf, $theme_conf);
-    my $script_options = $self->generate_js_options($active_theme, $js_options_ref);
+    my $nonce = eval {
+        require Koha::Template::Plugin::Koha;
+        Koha::Template::Plugin::Koha->CSPNonce;
+    } || '';
+    my $nonce_attr = $nonce ? qq{ nonce="$nonce"} : '';
+    my ($js_tags_ref, $js_options_ref) = $self->collect_theme_js($active_theme, $conf, $theme_conf, $nonce_attr);
+    my $script_options = $self->generate_js_options($active_theme, $js_options_ref, $nonce_attr);
     return "$script_options\n" . join("\n", @$js_tags_ref);
 }
 
@@ -172,7 +184,8 @@ Retourne :
 =cut
 
 sub collect_theme_js {
-    my ($self, $theme_name, $conf, $theme_conf) = @_;
+    my ($self, $theme_name, $conf, $theme_conf, $nonce_attr) = @_;
+    $nonce_attr //= '';
     my @js_tags;
     my %js_options;
     return (\@js_tags, \%js_options) unless exists $conf->{elements};
@@ -188,9 +201,14 @@ sub collect_theme_js {
         if (my $opts = $theme_conf->{elements}{$element}{options}) {
             $js_options{$_} = $opts->{$_} for keys %$opts;
         }
+        if (   ref $conf->{elements}{$element}{extra_options} eq 'HASH'
+            && exists $conf->{elements}{$element}{extra_options}{api_namespace} )
+        {
+            $js_options{api_namespace} = $api_ns;
+        }
         if (-e $js_file) {
             push @js_tags, qq{
-                <script src="/api/v1/contrib/$api_ns/static/js/$theme_name/$file_name.js" data-theme="$theme_name"></script>
+                <script$nonce_attr src="/api/v1/contrib/$api_ns/static/js/$theme_name/$file_name.js" data-theme="$theme_name"></script>
             };
         } else {
             warn "[Celebrations] Fichier JS manquant pour l'élément '$element' : $js_file";
@@ -207,11 +225,12 @@ sous window["<theme_name>ThemeOptions"].
 =cut
 
 sub generate_js_options {
-    my ($self, $theme_name, $js_options) = @_;
+    my ($self, $theme_name, $js_options, $nonce_attr) = @_;
     return '' unless %$js_options;
+    $nonce_attr //= '';
     my $json_opts = encode_json($js_options);
     return qq{
-        <script>
+        <script$nonce_attr data-theme="$theme_name" data-celebrations="options">
             window["${theme_name}ThemeOptions"] = $json_opts;
         </script>
     };
