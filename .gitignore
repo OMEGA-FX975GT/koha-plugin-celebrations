@@ -1,6 +1,4 @@
 node_modules/
-*.bundle.js
-*.lock
-package-lock.json
+*bundle.js
+*lock.json
 .bak
-celebrations-bundle.js
