@@ -40,8 +40,8 @@ our $metadata = {
     author          => 'Ludovic Julien, Bastien Chauvet',
     description     => 'Un OPAC pour chaque saison.',
     date_authored   => '2025-09-09',
-    date_updated    => '2025-12-19',
-    version         => '1.1.2',
+    date_updated    => '2026-12-17',
+    version         => '1.1.3',
     minimum_version => '24.05',
 };
 
